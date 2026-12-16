@@ -1,0 +1,5 @@
+model,tp,fp,fn,clean_captions,clean_captions_flagged,clean_alarm_rate,hallucinated_captions,hallucinated_captions_hit,positive_caption_hit_rate
+observable_all_mlp_42,766,4532,2151,839,713,0.8498212157330155,839,549,0.6543504171632897
+hidden_mlp_42,1543,1378,1374,839,239,0.28486293206197855,839,616,0.734207389749702
+intermediate_mlp_42,1436,955,1481,839,191,0.22765196662693682,839,600,0.7151370679380215
+

@@ -1,0 +1,368 @@
+\documentclass[11pt]{article}
+\usepackage[final]{acl}
+\usepackage{times}
+\usepackage{latexsym}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{url}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\sigmoid}{\operatorname{sigmoid}}
+\title{Predicting Hallucinations in Vision-Language Models Through Internal and Observable Statistical Signals}
+\author{Mattias Blum \quad and \quad Ruoqi Jiang\\
+\textbf{Team 38}\\
+University of Michigan\\
+CSE 595: Natural Language Processing}
+\begin{document}
+\maketitle
+\begin{abstract}
+Vision-language models (VLMs) can generate fluent descriptions that are inconsistent with their visual input. We investigate whether the risk of a hallucinated next token can be predicted from statistical signals available before that token is observed. Using a frozen Qwen2.5-VL-3B-Instruct model and the captioning subset of HalLoc, we extract output uncertainty, image-ablation divergence, and intermediate and final hidden states through dual teacher forcing. We compare linear and nonlinear probes on 695,717 annotated tokens from 11,266 responses associated with 2,260 images, using an image-disjoint evaluation. Despite a test hallucination prevalence of 2.89\%, an intermediate-layer MLP achieves average precision (AP) of 0.556, AUROC of 0.945, and F1 of 0.541, whereas the strongest observable-only MLP, which additionally sees the candidate probability, obtains AP of 0.108. An image-level paired bootstrap finds an AP improvement of 0.419 for hidden-state logistic regression over uncertainty alone (95\% CI: 0.381--0.455). Adding a global measure of visual dependence provides little incremental benefit. The results show that pre-token representations contain substantial predictive information about annotated hallucination risk, including at the beginning of hallucinated spans, but do not establish that the probes can prevent hallucinations during autonomous generation.
+\end{abstract}
+
+\section{Introduction}
+
+Vision-language models (VLMs) combine visual recognition with autoregressive language generation, enabling open-ended descriptions and visual reasoning. Their fluency does not guarantee visual grounding: a caption may invent an object, attribute, relationship, or scene while remaining plausible under learned language priors. Standard caption similarity metrics do not adequately capture these failures \citep{rohrbach2018chair,li2023pope}.
+
+Post-hoc verification may require another model or multiple generations and cannot warn at the point where unreliable content begins. Yet the original VLM computes next-token distributions and internal representations during generation. Which of these quantities provides useful predictive information?
+
+Our research question is: \textbf{Can statistical signals and internal states of a frozen VLM predict whether the next token in an annotated response is hallucinated, before observing that token?} We also examine detection at the onset of a hallucinated span and distinguish pre-candidate prediction from detection that uses a proposed token's probability.
+
+Using Qwen2.5-VL-3B-Instruct \citep{bai2025qwen} and HalLoc \citep{park2025halloc}, we teacher-force annotated captions and align features with each target's preceding context. This controlled setting compares different signals on identical examples.
+
+We formulate three directional hypotheses:
+\begin{itemize}
+\item \textbf{H1: Internal information.} Hidden states should provide more discriminative information than simple summaries of next-token confidence.
+\item \textbf{H2: Visual dependence.} Comparing the next-token distributions with and without the visual input should add useful information beyond confidence alone.
+\item \textbf{H3: Complementarity and capacity.} Combining internal and observable signals, or using a small nonlinear classifier, should improve detection relative to simpler representations and linear probes.
+\end{itemize}
+We find strong support for H1, weak evidence for H2, and more consistent gains from nonlinearity than feature concatenation (H3). We also analyze category recall, positive-run onsets, false alarms, and sample efficiency.
+
+\section{Related Work}
+
+\paragraph{Visual grounding and evaluation granularity.}
+CHAIR measures absent object mentions in captions, illustrating why text similarity alone can reward descriptions inconsistent with the image \citep{rohrbach2018chair}. POPE uses object-presence questions to reduce dependence on open-ended generation style \citep{li2023pope}. Both characterize object hallucinations but do not identify the precise point where unsupported content begins, or encompass all visual error types. HalLoc extends supervision to tokens and four categories: objects, attributes, relationships and scenes. Its HallLocalizer models use a VisualBERT-based localization architecture with category-specific outputs, comparing VLM embeddings and response-based inputs \citep{park2025halloc}. HalLoc thus provides fine-grained labels for our question: whether information \emph{preceding} the target token predicts its annotation.
+
+\paragraph{Confidence, consistency, and distributional evidence.}
+SelfCheckGPT uses disagreement among sampled language model responses to identify unreliable content \citep{manakul2023selfcheck}. In VLMs, \citet{zollicoffer2025diverging} aggregate sequences of early next-token logits to estimate response reliability. These approaches motivate treating output distributions as evidence, but multi-sample consistency requires repeated generation and multi-token aggregation provides evidence after several tokens become available. We instead investigate compact single-position confidence summaries and, separately, the supplied candidate's probability for rare token-level events.
+
+\paragraph{Image dependence and contrasting visual conditions.}
+Excessive reliance on language priors can contribute to hallucination. Visual Contrastive Decoding contrasts distributions obtained from original and perturbed visual inputs to modify decoding and reduce object hallucination \citep{leng2024vcd}. We instead use Jensen--Shannon divergence (JSD) between image-conditioned and image-omitted distributions as a detector input, not a decoding correction. Image sensitivity is not equivalent to correctness: large changes can reflect ordinary image relevance, while small changes may indicate shared probability mass on correct or incorrect continuations.
+
+\paragraph{Internal representations and probes.}
+\citet{azaria2023internal} train hidden-activation classifiers to distinguish true and false statements in language models; INSIDE investigates internal-state structure for hallucination detection \citep{chen2024inside}. In VLMs, HallLocalizer demonstrates the utility of embeddings for token localization, with task-dependent results \citep{park2025halloc}. These findings suggest that activations carry information not captured by a few confidence statistics. Successful probing, however, does not establish that a model explicitly represents the truth of every statement: probes can exploit contextual regularities and dataset artifacts.
+
+\paragraph{Research gap and positioning.}
+Prior directions offer complementary evidence, but differences in label granularity, signal timing, model architecture, and access to generated tokens prevent their published scores from isolating the relative usefulness of uncertainty, image dependence, and hidden states under common information constraints. We compare these three signal families on the same captions and frozen VLM, using one pre-token alignment convention, controlled ablations and matching probes. We additionally isolate intermediate versus final layers, distinguish candidate-dependent information, and evaluate positive-run onsets.
+
+\section{Data and Prediction Task}
+\label{sec:data}
+
+\subsection{Data selection and labels}
+
+We use the caption subset of HalLoc, which is based on images from Visual Genome. HalLoc constructs annotated examples by injecting hallucinations into existing text using false image-grounded QA examples, enabling controlled annotation of erroneous spans \citep{park2025halloc}. The available caption annotation file contains 71,342 responses over 19,727 distinct image IDs. We retain every response associated with the 2,260 successfully downloaded and validated images from a partially completed, shuffled-response download run. This is not a uniform sample of unique images. This yields 11,266 responses: 5,633 clean and 5,633 hallucinated. The final corpus has 15,653 annotated character spans.
+
+\begin{table*}[t]
+\centering
+\small
+\begin{tabular}{lrrrrr}
+\toprule
+Partition & Images & Responses & Tokens & Positive tokens & Prevalence \\
+\midrule
+Train & 1,582 & 7,816 & 487,873 & 13,373 & 2.74\% \\
+Validation & 339 & 1,772 & 106,778 & 3,342 & 3.13\% \\
+Test & 339 & 1,678 & 101,066 & 2,917 & 2.89\% \\
+\midrule
+Total & 2,260 & 11,266 & 695,717 & 19,632 & 2.82\% \\
+\bottomrule
+\end{tabular}
+\caption{Final dataset and image-disjoint partitions. Prevalence is the fraction of target tokens overlapping at least one annotated hallucinated span. The response-level balance does not imply token-level balance.}
+\label{tab:splits}
+\end{table*}
+
+Each response contains text, an image ID, a prompt, and annotations with character offsets and a hallucination category. An erroneous attribute or relationship span may label tokens referring to real objects in addition to the inaccurate property or relation. We tokenize the response with Qwen's offset mappings, without special tokens. For a token with character interval $[s_t,e_t)$ and annotated interval $[a_j,b_j)$, the binary label is
+\begin{equation}
+z_t=\mathbf{1}\{\exists j:\ s_t<b_j,\ e_t>a_j,\ e_t>s_t\}.
+\label{eq:alignment}
+\end{equation}
+Ends are exclusive, consistent with inspection of the original annotations. All overlapping categories are retained. For example, a subword intersecting the annotated substring \emph{camera} receives label one; untagged tokens receive zero, which does not independently certify correctness.
+
+Of 695,717 aligned tokens, 19,632 (2.82\%) are positive. Category counts are 5,336 object, 6,225 attribute, 7,504 relationship and 585 scene tokens. These overlap because tokens may belong to multiple categories. The imbalance motivates metrics emphasizing the rare positive class: an all-negative test classifier would have 97.11\% accuracy but zero positive recall.
+
+\subsection{Prospective risk and candidate-aware detection}
+
+Let $I$ be the image, $x$ the prompt, and $y_{1:T}$ the supplied response. The primary task ranks positions by risk
+\begin{equation}
+r_t = \Pr(z_t=1\mid I,x,y_{<t}),
+\label{eq:risk}
+\end{equation}
+without using $y_t$ or any later token. The label describes the actual supplied token, not whether Qwen would independently sample a hallucination. Since the same prefix can precede both correct and incorrect tokens, the probe estimates a ranking signal under HalLoc, not a calibrated probability of free-generation hallucination.
+
+Candidate-aware features, including $p(y_t\mid I,x,y_{<t})$, can be available once a decoder proposes a token but before emission. We report this condition separately.
+
+To examine early localization, define an onset as a positive token at the start of a response or immediately after a negative token:
+\begin{equation}
+o_t=z_t\,\mathbf{1}\{t=1\ \text{or}\ z_{t-1}=0\}.
+\label{eq:onset}
+\end{equation}
+This definition produces 13,541 onsets across the dataset and 1,971 on the test partition. Adjacent labeled spans can form one positive run, so an onset is not necessarily the start of a distinct semantic claim. This serves as an operational proxy for early detection, rather than the claim-level metric envisioned in the original proposal.
+
+\section{Method}
+\label{sec:method}
+
+\subsection{Frozen model and dual teacher forcing}
+
+We freeze Qwen2.5-VL-3B-Instruct \citep{bai2025qwen} and perform two forward passes for each response, including the image in the first and omitting it in the second. In both passes we append the tokenized annotated response to the model's native chat-template generation prefix. For a prefix of $n$ tokens, the logits for the first supplied token appear at zero-based index $n-1$, so for a $T$-token response, we extract at $n-1,\ldots,n+T-2$. Causal attention prevents each position from attending to the target or later response tokens even though we supply the entire response in one call.
+
+Let $\ell_t^I$ and $\ell_t^0$ denote next-token logits with and without the image. Then
+\begin{align}
+p_t(v) &= \operatorname{softmax}(\ell_t^I)_v, \\
+q_t(v) &= \operatorname{softmax}(\ell_t^0)_v.
+\end{align}
+The response prefix is fixed across passes, but image removal also changes the multimodal template and token positions. The contrast is therefore not a pure intervention on semantic visual evidence. We use both passes only for visual dependence; our hidden probes use image-conditioned activations.
+
+\subsection{Feature groups}
+
+\paragraph{Output uncertainty.}
+We calculate three scalar statistics from $p_t$ without specifying which token follows:
+\begin{align}
+u_{t,1}&=\max_{v\in\mathcal V}p_t(v),\\
+u_{t,2}&=p_t^{(1)}-p_t^{(2)},\\
+u_{t,3}&=-\sum_{v\in\mathcal V}p_t(v)\log p_t(v).
+\end{align}
+Here $p_t^{(1)},p_t^{(2)}$ are the largest and second-largest probabilities. Maximum probability and margin summarize concentration near the most likely token; entropy summarizes vocabulary-wide uncertainty. These statistics may change in unusual contexts, but a model can assign high probability to a plausible hallucination.
+
+The candidate-aware scalar is $a_t=p_t(y_t)$, the probability of the annotated target. Its dependence on $y_t$ means it is only valid in the candidate-aware setting.
+
+\paragraph{Visual dependence.}
+We compute Jensen--Shannon divergence (JSD) with natural logarithms and mixture $m_t=(p_t+q_t)/2$:
+\begin{equation}
+d_t=\tfrac12 D_{\mathrm{KL}}(p_t\parallel m_t)
+ +\tfrac12 D_{\mathrm{KL}}(q_t\parallel m_t),
+\label{eq:jsd}
+\end{equation}
+where $D_{\mathrm{KL}}(p\parallel m)=\sum_v p(v)\log[p(v)/m(v)]$ and $d_t\in[0,\log 2]$. This symmetric, bounded measure quantifies prediction sensitivity to removing the image but loses the direction and identity of individual probability changes.
+
+\paragraph{Internal representations.}
+At the same prediction position we extract image-conditioned middle and last vectors, $h_t^{\mathrm{mid}},h_t^{\mathrm{last}}\in\R^{2048}$. The middle index is the integer midpoint of the returned hidden-state tuple. Their concatenation is $h_t=[h_t^{\mathrm{mid}};h_t^{\mathrm{last}}]\in\R^{4096}$. The final layer feeds the output head, whereas earlier representations may retain information transformed by later layers.
+
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{llr}
+\toprule
+Configuration & Features & Dim.\\
+\midrule
+Uncertainty & $u_t$ & 3\\
+Visual & $d_t$ & 1\\
+Observable pre & $[u_t;d_t]$ & 4\\
+Intermediate & $h_t^{\mathrm{mid}}$ & 2,048\\
+Final & $h_t^{\mathrm{last}}$ & 2,048\\
+Hidden & $h_t$ & 4,096\\
+Combined pre & $[u_t;d_t;h_t]$ & 4,100\\
+\midrule
+Actual$^\dagger$ & $a_t$ & 1\\
+Observable all$^\dagger$ & $[u_t;d_t;a_t]$ & 5\\
+Candidate$^\dagger$ & $[u_t;d_t;a_t;h_t]$ & 4,101\\
+\bottomrule
+\end{tabular}
+\caption{Feature ablations. The first seven are pre-candidate; $^\dagger$ requires the supplied target token. $u_t$ is the three-dimensional uncertainty vector.}
+\label{tab:features}
+\end{table}
+
+\subsection{Linear and nonlinear probes}
+
+Table~\ref{tab:features} lists ten feature configurations. Given a standardized vector $f_t$, the linear logistic probe computes $s_t=\sigmoid(w^\top f_t+b)$. The nonlinear probe is a one-hidden-layer multilayer perceptron (MLP):
+\begin{equation}
+s_t=\sigmoid\big(w_2^\top\phi(W_1f_t+b_1)+b_2\big),
+\end{equation}
+where $\phi$ is ReLU, with 64 hidden units and dropout 0.1 during training. Both probes output one logit.
+
+Since the majority of tokens are unannotated, we optimize a weighted binary cross-entropy objective:
+\begin{equation}
+\begin{split}
+\mathcal L=-\frac1N\sum_{t=1}^{N}\big[&
+\alpha z_t\log s_t\\
+&+(1-z_t)\log(1-s_t)\big],
+\end{split}
+\label{eq:loss}
+\end{equation}
+with $\alpha=N_-/N_+$ computed from the training partition (approximately 35.5 for full training). The additional positive weight discourages the trivial nearly-all-negative classifier. Consequently, the raw sigmoid outputs are used as risk \emph{scores}, not assumed to be calibrated probabilities under the natural token prevalence.
+
+\section{Experimental Setup}
+\label{sec:setup}
+
+\paragraph{Image-disjoint evaluation.}
+We partition by image ID, not individual tokens or captions, into approximately 70\% train, 15\% validation and 15\% test (Table~\ref{tab:splits}). This groups clean and hallucinated counterparts and prevents image leakage between partitions. Available images from the initial 200-response pilot are forced into training; remaining validation and test images are selected using seed 42. The final split was accessed in implementation smoke tests, so it is held out from parameter fitting but not a completely untouched confirmatory benchmark.
+
+\paragraph{Training and implementation.}
+We standardize features using training-set means and standard deviations and train with AdamW (learning rate $10^{-3}$, weight decay $10^{-3}$, batch size 2,048) for at most 20 epochs. Early stopping restores the best validation AP checkpoint after four epochs without an improvement greater than $10^{-6}$. We report seed 42. Each model's threshold maximizes validation F1 and is fixed before scoring test labels.
+
+Extraction uses bfloat16 inference, SDPA and a processor pixel limit of $512\times28\times28$; hidden states are stored in float16 and observables in float32. All 11,266 responses and image references pass preflight validation; we check feature dimensions, finite values, binary labels and JSD bounds on a pilot. The full extraction produces one feature file per response. On a single NVIDIA A40 GPU at the University of Michigan Great Lakes cluster, full extraction takes about 43 minutes, and the final GPU evaluation (including data loading, probe training and learning curves) takes about five minutes. These are batch workflow times, not online decoding latency.
+
+\paragraph{Metrics and statistical analysis.}
+Our primary metric is average precision (AP), calculated by weighting precision by increments in recall; test prevalence (0.0289) provides its no-skill reference. AUROC measures ranking discrimination. At validation-selected thresholds we report precision, recall and F1, category-specific recall (without requiring category prediction), and recall at positive-run onsets.
+
+To account for correlation within images, we draw 339 test images with replacement 1,000 times and recompute AP and AUROC using multiplicities as token weights. Paired comparisons use shared resamples, with 95\% percentile intervals. Intervals characterize fixed trained models, not variability over training seeds; they are not adjusted for multiple comparisons.
+
+\section{Results}
+\label{sec:results}
+
+\subsection{Overall performance}
+
+\begin{table*}[t]
+\centering
+\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{lrrrrr|rrrrr}
+\toprule
+& \multicolumn{5}{c|}{Logistic regression} & \multicolumn{5}{c}{MLP}\\
+Configuration & AP & AUROC & Prec. & Rec. & F1 & AP & AUROC & Prec. & Rec. & F1\\
+\midrule
+Uncertainty & .076 & .667 & .110 & .260 & .155 & .079 & .697 & .111 & .269 & .157\\
+Visual & .037 & .600 & .045 & .455 & .082 & .046 & .624 & .053 & .329 & .091\\
+Observable pre & .077 & .667 & .111 & .257 & .155 & .085 & .711 & .115 & .281 & .163\\
+Intermediate & .490 & .936 & .497 & .492 & .494 & \textbf{.556} & .945 & \textbf{.601} & .492 & \textbf{.541}\\
+Final & .374 & .918 & .371 & .463 & .412 & .435 & .931 & .412 & .478 & .443\\
+Hidden & .495 & .932 & .510 & .492 & .501 & .539 & .948 & .528 & \textbf{.529} & .529\\
+Combined pre & .495 & .933 & .490 & .513 & .501 & .520 & \textbf{.948} & .512 & .526 & .519\\
+\midrule
+Actual$^\dagger$ & .065 & .676 & .099 & .268 & .144 & .066 & .699 & .099 & .268 & .144\\
+Observable all$^\dagger$ & .085 & .689 & .127 & .249 & .168 & .108 & .740 & .145 & .263 & .186\\
+Candidate$^\dagger$ & .507 & .936 & .509 & .499 & .504 & .529 & .947 & .556 & .485 & .518\\
+\bottomrule
+\end{tabular}
+\caption{Final test results (seed 42; 101,066 tokens, 2,917 positive). The lower block ($^\dagger$) requires candidate identity. Bold indicates the best value among all configurations for the indicated metric; unrounded AUROC for combined pre MLP is 0.94849, compared with 0.94757 for hidden MLP.}
+\label{tab:main}
+\end{table*}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/pr.pdf}
+\caption{Test precision--recall curves for selected MLP configurations. The dotted horizontal line marks test prevalence. Hidden-state probes sustain much higher precision at comparable recall than observable-only probes.}
+\label{fig:pr}
+\end{figure}
+
+Table~\ref{tab:main} shows the separation between representation-based and observable-only configurations. Uncertainty LR obtains AP 0.0762 and AUROC 0.6668, compared with hidden LR at 0.4954 and 0.9325, respectively. The intermediate MLP achieves the highest AP (0.5560, 95\% CI 0.517--0.594), F1 (0.5411), and precision (0.6006), with AUROC 0.9452. Its AP is 19.3 times test prevalence. Figure~\ref{fig:pr} shows that the improvement is not restricted to one threshold.
+
+Even using the candidate probability, observable-all MLP reaches only AP 0.1076 and F1 0.1865. The pre-candidate intermediate probe achieves over five times its AP, supporting H1. This does not imply the complete vocabulary-logit vector contains no comparable information; we did not probe all logits.
+
+\subsection{Feature ablations and probe capacity}
+
+\begin{table*}[t]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{llrr}
+\toprule
+Comparison (first minus second) & Probe & $\Delta$AP [95\% CI] & $\Delta$AUROC [95\% CI]\\
+\midrule
+Hidden vs. uncertainty & LR & $+.4191\ [+.3813,+.4555]$ & $+.2657\ [+.2441,+.2860]$\\
+Observable pre vs. uncertainty & LR & $+.0004\ [-.0004,+.0013]$ & $+.0003\ [-.0020,+.0028]$\\
+Combined pre vs. hidden & LR & $-.0009\ [-.0029,+.0013]$ & $+.0001\ [-.0004,+.0006]$\\
+Candidate vs. combined pre & LR & $+.0126\ [+.0016,+.0240]$ & $+.0034\ [+.0002,+.0065]$\\
+Combined pre MLP vs. LR & MLP/LR & $+.0251\ [+.0033,+.0441]$ & $+.0159\ [+.0112,+.0205]$\\
+\bottomrule
+\end{tabular}
+\caption{Paired image-level bootstrap differences, 1,000 resamples, fixed trained models. LR is the linear logistic probe. Intervals spanning zero indicate that the corresponding comparison does not provide clear evidence of an incremental gain at this resolution. Intervals are not multiplicity-adjusted.}
+\label{tab:boot}
+\end{table*}
+
+Table~\ref{tab:boot} confirms the hidden-state advantage. Adding JSD to uncertainty changes linear AP by only $+0.0004$ (95\% CI $[-0.0004,0.0013]$). Visual-only LR obtains AP 0.0372 and MLP 0.0461. We do not obtain convincing evidence for H2 under this global divergence statistic.
+
+The intermediate MLP achieves AP 0.556 against 0.435 for the final MLP, a gain of 0.121. Concatenating both layers gives AP 0.539; adding observables yields 0.520. The combined pre MLP nevertheless achieves the highest AUROC, 0.9485 (95\% CI 0.942--0.954), showing stronger global discrimination without the best precision--recall ranking. Both validation and test AP favor intermediate MLP.
+
+Later layers may reduce the accessibility of useful contextual information, but probe dimensionality, optimization and task demands can influence this result. The experiment does not identify which information is transformed.
+
+Adding pre-candidate observables to hidden LR slightly reduces AP, with an interval spanning zero. Candidate probability increases linear AP by 0.0126, with a positive paired interval, but requires the target identity. The candidate MLP remains below intermediate MLP. Nonlinearity generally improves representation-based configurations, including a paired AP increase of 0.0251 for combined pre MLP over LR. H3 is supported for capacity more consistently than feature concatenation.
+
+\subsection{Comparison to published baselines}
+
+HallLocalizer's response-based version (without a VLM embedding) reports Caption test recall of 0.70, 0.60, 0.71 and 0.69, and F1 of 0.68, 0.64, 0.71 and 0.76, for object, attribute, relationship and scene categories respectively \citep[Table~4]{park2025halloc}. Their CHAIR baseline reports object recall 0.08 and F1 0.04. Our hidden MLP achieves category recall 0.566, 0.422, 0.599 and 0.459, respectively (Figure~\ref{fig:category}).
+
+This is contextual rather than a matched comparison: HallLocalizer uses a different architecture, category-specific heads and thresholds, and the original evaluation split. Our binary labels collapse category types, data is a downloaded image subset, and primary features exclude candidate identity. Our binary probe does not predict categories, so category-specific precision and F1 are not directly comparable. POPE and multi-token reliability estimation also differ in granularity. The fair comparison is between our configurations on identical images and alignment.
+
+\subsection{Category recall and span onset}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/category.pdf}
+\caption{Test recall by hallucination category and at positive-run onsets (right of dashed divider). Label counts are shown below each group; category memberships can overlap. Values above bars are percentages rounded to the nearest integer. All thresholds are set independently on validation F1. Observable all uses the candidate probability, whereas hidden and intermediate are pre-candidate.}
+\label{fig:category}
+\end{figure*}
+
+Figure~\ref{fig:category} shows that hidden MLP detects 56.6\% of object, 42.2\% of attribute, 59.9\% of relationship and 45.9\% of scene tokens. Observable-all MLP detects 48.8\%, 28.5\%, 9.1\%, and 32.4\%, respectively. Relationship recall improves most, from 103 to 681 of 1,137 tokens. Relationships may require contextual information about multiple entities that is accessible to hidden probes but not compact observables. This is a hypothesis, not a causal explanation.
+
+Combined pre LR detects 1,009 of 1,971 onsets (51.2\%), versus 49.6\% for hidden MLP and 34.8\% for uncertainty MLP. Intermediate MLP reaches 46.2\% at its higher-precision operating point. Visual-only LR reaches 54.8\% but its overall precision is only 4.5\%, illustrating why onset recall alone can mislead. Even strong representation-based probes miss approximately half the onsets.
+
+\subsection{Error analysis}
+\label{sec:errors}
+
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrr}
+\toprule
+MLP input & TP & FP & FN\\
+\midrule
+Observable all$^\dagger$ & 766 & 4,532 & 2,151\\
+Hidden & 1,543 & 1,378 & 1,374\\
+Intermediate & 1,436 & 955 & 1,481\\
+\bottomrule
+\end{tabular}
+\caption{Token error counts recomputed from saved held-out predictions at their validation-selected thresholds. TP, FP and FN denote true positives, false positives and false negatives. $^\dagger$ is candidate-aware.}
+\label{tab:errors}
+\end{table}
+
+Table~\ref{tab:errors} recomputes confusion counts from saved test predictions. Observable-all MLP flags nearly six unannotated tokens per true detection. Intermediate MLP detects 670 more positives while reducing false positives by about 79\%. Hidden MLP detects 107 more positives than intermediate MLP but produces 423 more false alarms. Higher F1 for the intermediate probe can thus coexist with higher recall for hidden MLP.
+
+Among 839 clean test captions, observable-all MLP flags at least one token in 713 (85.0\%), versus 239 (28.5\%) for hidden MLP and 191 (22.8\%) for intermediate MLP. Among 839 hallucinated captions, at least one truly annotated token is detected in 65.4\%, 73.4\%, and 71.5\%, respectively. These supplemental counts use token-optimized thresholds rather than separately tuned caption classifiers; response length may influence caption-level false alarms.
+
+Observable probes' false positives may reflect uncertainty unrelated to visual correctness; hidden states help but still miss many positives, especially at onsets. Hidden MLP misses over half the attribute tokens, and scene results have only 74 positive test tokens. Qualitative audit of false alarms and missed positives against their corresponding images would clarify these patterns.
+
+\subsection{Learning curves}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/learning.pdf}
+\caption{Validation AP for logistic probes trained on nested subsets of training images. The validation partition is fixed, and the dotted line is its positive-token prevalence (0.0313).}
+\label{fig:learning}
+\end{figure}
+
+We train logistic probes on nested subsets of 40, 100, 200, 400, 800, 1,200 and 1,582 training images against the same validation partition. Hidden LR validation AP reaches 0.355 at 40 images, 0.480 at 200, and 0.526 at 1,582 (Figure~\ref{fig:learning}). Just 200 images reach 91\% of the full-data AP. Combined pre behaves similarly, while uncertainty-only AP remains near 0.068 after 200 images.
+
+These curves use one nested subset sequence and seed, with differing numbers of optimizer updates across sizes. They suggest sample efficiency in this setting but do not establish a universal sample-complexity law.
+
+\section{Discussion and Limitations}
+
+\paragraph{What we learned.}
+Frozen VLM representations support much more effective discrimination of HalLoc labels than compact output statistics. Even the linear probe works well; a modest nonlinear head increases AP. This suggests attaching a small pre-token risk-scoring head to a VLM's existing activations to prioritize additional verification. Confidence and visual sensitivity are not equivalent to correctness, and including more features does not reliably improve prediction.
+
+\paragraph{From teacher forcing to deployment.}
+HalLoc contains deliberately constructed hallucinated text whose errors may differ from Qwen's spontaneous errors. Teacher-forced prefixes may include earlier hallucinations: high scores could reflect lexical patterns or position rather than visual inconsistency. Onset analysis reduces dependence on prior adjacent positive tokens but does not remove all confounds. We need evaluation on freshly generated descriptions with independent grounding annotations.
+
+Strict pre-candidate scoring cannot distinguish two possible next-token candidates at one prefix. A decoder might use a candidate-aware check or selectively invoke an image-grounded verifier at high-risk positions. Future tests must measure hallucination reduction, semantic preservation, latency, and unnecessary rejection of valid text; none is measured here.
+
+\paragraph{Visual grounding versus contextual shortcuts.}
+Image disjointness does not rule out syntactic, lexical, or positional shortcuts from HalLoc's injection procedure. A matched comparison with text-only hidden states, shuffled images, lexical baselines, or paired clean and corrupted prefixes could isolate grounding. Our extractor runs a text-only pass for JSD but does not retain those activations for probes. Thus we cannot attribute the hidden-state advantage specifically to visual grounding or infer a causal role for the middle layer.
+
+\paragraph{Generalization and inference.}
+Downloaded-image availability and sampling order may influence corpus composition. We study one caption subset, model, split and training seed; bootstrap intervals exclude training and selection variability. Future work should test multiple seeds, model families, HalLoc tasks, and independently annotated generation. Raw class-weighted sigmoid scores are not calibrated for real-world risk. Calibration and application-specific threshold selection are needed before deployment.
+
+\section{Conclusion}
+
+On an image-disjoint split of 11,266 HalLoc captions, simple probes show that pre-token internal representations discriminate annotated hallucination risk far better than compact output uncertainty and our visual-divergence statistic, even when observable models use candidate probability. Intermediate MLP attains AP 0.556, AUROC 0.945 and F1 0.541; combined pre LR detects 51.2\% of positive-run onsets. The paired bootstrap confirms a large hidden-state advantage but no clear additional benefit from pre-candidate observables in the linear hidden model. Testing naturally generated responses, text-only controls and calibrated decision rules is essential before using probes as safeguards.
+
+\section{Division of Work}
+Mattias Blum developed and executed the large-scale HalLoc/Qwen feature extraction and evaluation pipeline on Great Lakes, including data validation, GPU-based classifier training, and quantitative analysis. Ruoqi Jiang contributed to the preliminary experimental investigation and preparation of the presentation. Both authors contributed to the research question, experimental design, interpretation, and communication of findings.
+
+\section{Code Availability}
+The experiment uses Python scripts for token alignment, dual-pass feature extraction, probe training, and statistical analysis. Code repository: \url{https://github.com/mattias-blum/CSE595-Final-Project}
+
+\clearpage
+\bibliography{references}
+
+\end{document}
