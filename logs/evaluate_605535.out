@@ -1,0 +1,987 @@
+Job ID: 605535
+Node: gl1508.arc-ts.umich.edu
+Started: Wed Dec  9 01:48:55 EST 2026
+Wed Dec  9 01:48:55 2026       
++-----------------------------------------------------------------------------------------+
+| NVIDIA-SMI 595.71.05              Driver Version: 595.71.05      CUDA Version: 13.2     |
++-----------------------------------------+------------------------+----------------------+
+| GPU  Name                 Persistence-M | Bus-Id          Disp.A | Volatile Uncorr. ECC |
+| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |
+|                                         |                        |               MIG M. |
+|=========================================+========================+======================|
+|   0  NVIDIA A40                     On  |   00000000:22:00.0 Off |                    0 |
+|  0%   40C    P8             22W /  300W |       0MiB /  46068MiB |      0%   E. Process |
+|                                         |                        |                  N/A |
++-----------------------------------------+------------------------+----------------------+
+
++-----------------------------------------------------------------------------------------+
+| Processes:                                                                              |
+|  GPU   GI   CI              PID   Type   Process name                        GPU Memory |
+|        ID   ID                                                               Usage      |
+|=========================================================================================|
+|  No running processes found                                                             |
++-----------------------------------------------------------------------------------------+
+NVIDIA A40
+Loading token metadata...
+Metadata: 1000/11266
+Metadata: 2000/11266
+Metadata: 3000/11266
+Metadata: 4000/11266
+Metadata: 5000/11266
+Metadata: 6000/11266
+Metadata: 7000/11266
+Metadata: 8000/11266
+Metadata: 9000/11266
+Metadata: 10000/11266
+Metadata: 11000/11266
+Creating memory-mapped matrix: 695717 tokens
+Matrix: 1000/11266
+Matrix: 2000/11266
+Matrix: 3000/11266
+Matrix: 4000/11266
+Matrix: 5000/11266
+Matrix: 6000/11266
+Matrix: 7000/11266
+Matrix: 8000/11266
+Matrix: 9000/11266
+Matrix: 10000/11266
+Matrix: 11000/11266
+Loading feature matrix into VRAM...
+GPU matrix: (695717, 4101)
+VRAM allocated: 10.63 GiB
+
+DATASET PARTITIONS
+            tokens  positives  images  responses  prevalence
+split                                                       
+test        101066       2917     339       1678    0.028862
+train       487873      13373    1582       7816    0.027411
+validation  106778       3342     339       1772    0.031299
+
+Training actual_logistic_42: 487873 tokens
+  Epoch 1/20 loss=1.66164 validation_AP=0.02504
+  Epoch 2/20 loss=1.52785 validation_AP=0.02505
+  Epoch 3/20 loss=1.43085 validation_AP=0.02504
+  Epoch 4/20 loss=1.36684 validation_AP=0.06609
+  Epoch 5/20 loss=1.32919 validation_AP=0.06589
+  Epoch 6/20 loss=1.30660 validation_AP=0.06581
+  Epoch 7/20 loss=1.29662 validation_AP=0.06581
+  Epoch 8/20 loss=1.29052 validation_AP=0.06581
+  Early stopping
+{
+  "features": "actual",
+  "model": "logistic",
+  "seed": 42,
+  "validation_ap": 0.0660919092029622,
+  "threshold": 0.5437496304512024,
+  "train_tokens": 487873,
+  "train_images": 1582,
+  "ap": 0.06536014567874499,
+  "auroc": 0.676485205326109,
+  "precision": 0.09858977587509443,
+  "recall": 0.26842646554679467,
+  "f1": 0.14421217423335483,
+  "brier_raw": 0.2823772132396698
+}
+
+Training actual_mlp_42: 487873 tokens
+  Epoch 1/20 loss=1.27462 validation_AP=0.06636
+  Epoch 2/20 loss=1.25086 validation_AP=0.06655
+  Epoch 3/20 loss=1.24851 validation_AP=0.06666
+  Epoch 4/20 loss=1.24540 validation_AP=0.06671
+  Epoch 5/20 loss=1.24502 validation_AP=0.06669
+  Epoch 6/20 loss=1.24092 validation_AP=0.06683
+  Epoch 7/20 loss=1.24120 validation_AP=0.06687
+  Epoch 8/20 loss=1.23896 validation_AP=0.06692
+  Epoch 9/20 loss=1.23788 validation_AP=0.06694
+  Epoch 10/20 loss=1.23678 validation_AP=0.06699
+  Epoch 11/20 loss=1.23666 validation_AP=0.06706
+  Epoch 12/20 loss=1.23495 validation_AP=0.06705
+  Epoch 13/20 loss=1.23485 validation_AP=0.06712
+  Epoch 14/20 loss=1.23266 validation_AP=0.06715
+  Epoch 15/20 loss=1.23113 validation_AP=0.06722
+  Epoch 16/20 loss=1.23191 validation_AP=0.06721
+  Epoch 17/20 loss=1.22904 validation_AP=0.06716
+  Epoch 18/20 loss=1.23014 validation_AP=0.06721
+  Epoch 19/20 loss=1.22977 validation_AP=0.06724
+  Epoch 20/20 loss=1.22914 validation_AP=0.06734
+{
+  "features": "actual",
+  "model": "mlp",
+  "seed": 42,
+  "validation_ap": 0.0673376046031128,
+  "threshold": 0.6865678429603577,
+  "train_tokens": 487873,
+  "train_images": 1582,
+  "ap": 0.06647506923971053,
+  "auroc": 0.6994756207891445,
+  "precision": 0.09851347946586042,
+  "recall": 0.26808364758313336,
+  "f1": 0.14408106863196685,
+  "brier_raw": 0.22143572568893433
+}
+
+Training uncertainty_logistic_42: 487873 tokens
+  Epoch 1/20 loss=1.61154 validation_AP=0.02867
+  Epoch 2/20 loss=1.37648 validation_AP=0.06523
+  Epoch 3/20 loss=1.29762 validation_AP=0.06709
+  Epoch 4/20 loss=1.27667 validation_AP=0.06667
+  Epoch 5/20 loss=1.27079 validation_AP=0.06679
+  Epoch 6/20 loss=1.26462 validation_AP=0.06706
+  Epoch 7/20 loss=1.26219 validation_AP=0.06723
+  Epoch 8/20 loss=1.25860 validation_AP=0.06745
+  Epoch 9/20 loss=1.25519 validation_AP=0.06758
+  Epoch 10/20 loss=1.25343 validation_AP=0.06769
+  Epoch 11/20 loss=1.25250 validation_AP=0.06773
+  Epoch 12/20 loss=1.25083 validation_AP=0.06776
+  Epoch 13/20 loss=1.25151 validation_AP=0.06783
+  Epoch 14/20 loss=1.24821 validation_AP=0.06785
+  Epoch 15/20 loss=1.24804 validation_AP=0.06788
+  Epoch 16/20 loss=1.24843 validation_AP=0.06790
+  Epoch 17/20 loss=1.24673 validation_AP=0.06793
+  Epoch 18/20 loss=1.24725 validation_AP=0.06795
+  Epoch 19/20 loss=1.24781 validation_AP=0.06797
+  Epoch 20/20 loss=1.24712 validation_AP=0.06798
+{
+  "features": "uncertainty",
+  "model": "logistic",
+  "seed": 42,
+  "validation_ap": 0.06798447838367333,
+  "threshold": 0.6743426322937012,
+  "train_tokens": 487873,
+  "train_images": 1582,
+  "ap": 0.07623430785101365,
+  "auroc": 0.666787100676791,
+  "precision": 0.11028662883748,
+  "recall": 0.25985601645526224,
+  "f1": 0.15485188968335037,
+  "brier_raw": 0.21568110585212708
+}
+
+Training uncertainty_mlp_42: 487873 tokens
+  Epoch 1/20 loss=1.27802 validation_AP=0.06781
+  Epoch 2/20 loss=1.24935 validation_AP=0.06858
+  Epoch 3/20 loss=1.24386 validation_AP=0.06930
+  Epoch 4/20 loss=1.24129 validation_AP=0.06959
+  Epoch 5/20 loss=1.24026 validation_AP=0.06977
+  Epoch 6/20 loss=1.23737 validation_AP=0.07018
+  Epoch 7/20 loss=1.23693 validation_AP=0.07040
+  Epoch 8/20 loss=1.23511 validation_AP=0.07054
+  Epoch 9/20 loss=1.23369 validation_AP=0.07046
+  Epoch 10/20 loss=1.23413 validation_AP=0.07061
+  Epoch 11/20 loss=1.23356 validation_AP=0.07096
+  Epoch 12/20 loss=1.23220 validation_AP=0.07090
+  Epoch 13/20 loss=1.23321 validation_AP=0.07119
+  Epoch 14/20 loss=1.23089 validation_AP=0.07120
+  Epoch 15/20 loss=1.23004 validation_AP=0.07126
+  Epoch 16/20 loss=1.23045 validation_AP=0.07132
+  Epoch 17/20 loss=1.22843 validation_AP=0.07143
+  Epoch 18/20 loss=1.22952 validation_AP=0.07138
+  Epoch 19/20 loss=1.23017 validation_AP=0.07155
+  Epoch 20/20 loss=1.23014 validation_AP=0.07151
+{
+  "features": "uncertainty",
+  "model": "mlp",
+  "seed": 42,
+  "validation_ap": 0.07154748840945399,
+  "threshold": 0.7204723954200745,
+  "train_tokens": 487873,
+  "train_images": 1582,
+  "ap": 0.07949995473494904,
+  "auroc": 0.6971416266480975,
+  "precision": 0.11067249400817708,
+  "recall": 0.26911210147411724,
+  "f1": 0.15684315684315683,
+  "brier_raw": 0.2171076387166977
+}
+
+Training visual_logistic_42: 487873 tokens
+  Epoch 1/20 loss=1.48759 validation_AP=0.03893
+  Epoch 2/20 loss=1.40585 validation_AP=0.03893
+  Epoch 3/20 loss=1.36144 validation_AP=0.03893
+  Epoch 4/20 loss=1.34072 validation_AP=0.03893
+  Epoch 5/20 loss=1.33288 validation_AP=0.03893
+  Early stopping
+{
+  "features": "visual",
+  "model": "logistic",
+  "seed": 42,
+  "validation_ap": 0.03892996524782017,
+  "threshold": 0.676529049873352,
+  "train_tokens": 487873,
+  "train_images": 1582,
+  "ap": 0.03716852169507519,
+  "auroc": 0.6004086899800881,
+  "precision": 0.04486789647949186,
+  "recall": 0.4552622557422009,
+  "f1": 0.08168537598031678,
+  "brier_raw": 0.4078194797039032
+}
+
+Training visual_mlp_42: 487873 tokens
+  Epoch 1/20 loss=1.31481 validation_AP=0.04707
+  Epoch 2/20 loss=1.30072 validation_AP=0.04732
+  Epoch 3/20 loss=1.29827 validation_AP=0.04793
+  Epoch 4/20 loss=1.29582 validation_AP=0.04734
+  Epoch 5/20 loss=1.29585 validation_AP=0.04728
+  Epoch 6/20 loss=1.29412 validation_AP=0.04717
+  Epoch 7/20 loss=1.29603 validation_AP=0.04734
+  Early stopping
+{
+  "features": "visual",
+  "model": "mlp",
+  "seed": 42,
+  "validation_ap": 0.04792587611332873,
+  "threshold": 0.6019637584686279,
+  "train_tokens": 487873,
+  "train_images": 1582,
+  "ap": 0.046055431667316064,
+  "auroc": 0.6244867366395239,
+  "precision": 0.052886467448131635,
+  "recall": 0.3294480630785053,
+  "f1": 0.09114188163884673,
+  "brier_raw": 0.23803307116031647
+}
+
+Training observable_pre_logistic_42: 487873 tokens
+  Epoch 1/20 loss=1.47437 validation_AP=0.03431
+  Epoch 2/20 loss=1.32899 validation_AP=0.04438
+  Epoch 3/20 loss=1.28555 validation_AP=0.05628
+  Epoch 4/20 loss=1.27209 validation_AP=0.06386
+  Epoch 5/20 loss=1.26738 validation_AP=0.06600
+  Epoch 6/20 loss=1.26125 validation_AP=0.06694
+  Epoch 7/20 loss=1.25893 validation_AP=0.06742
+  Epoch 8/20 loss=1.25552 validation_AP=0.06780
+  Epoch 9/20 loss=1.25246 validation_AP=0.06796
+  Epoch 10/20 loss=1.25103 validation_AP=0.06812
+  Epoch 11/20 loss=1.25036 validation_AP=0.06818
+  Epoch 12/20 loss=1.24896 validation_AP=0.06823
+  Epoch 13/20 loss=1.24989 validation_AP=0.06830
+  Epoch 14/20 loss=1.24675 validation_AP=0.06831
+  Epoch 15/20 loss=1.24668 validation_AP=0.06835
+  Epoch 16/20 loss=1.24714 validation_AP=0.06837
+  Epoch 17/20 loss=1.24545 validation_AP=0.06840
+  Epoch 18/20 loss=1.24603 validation_AP=0.06843
+  Epoch 19/20 loss=1.24662 validation_AP=0.06846
+  Epoch 20/20 loss=1.24589 validation_AP=0.06846
+{
+  "features": "observable_pre",
+  "model": "logistic",
+  "seed": 42,
+  "validation_ap": 0.06846445624939701,
+  "threshold": 0.6788358092308044,
+  "train_tokens": 487873,
+  "train_images": 1582,
+  "ap": 0.07664791738357703,
+  "auroc": 0.6670747056993059,
+  "precision": 0.11094674556213018,
+  "recall": 0.2571134727459719,
+  "f1": 0.15500671695773482,
+  "brier_raw": 0.2159295231103897
+}
+
+Training observable_pre_mlp_42: 487873 tokens
+  Epoch 1/20 loss=1.25844 validation_AP=0.07123
+  Epoch 2/20 loss=1.24019 validation_AP=0.07237
+  Epoch 3/20 loss=1.23442 validation_AP=0.07308
+  Epoch 4/20 loss=1.23128 validation_AP=0.07343
+  Epoch 5/20 loss=1.23042 validation_AP=0.07392
+  Epoch 6/20 loss=1.22750 validation_AP=0.07440
+  Epoch 7/20 loss=1.22703 validation_AP=0.07465
+  Epoch 8/20 loss=1.22449 validation_AP=0.07513
+  Epoch 9/20 loss=1.22348 validation_AP=0.07501
+  Epoch 10/20 loss=1.22203 validation_AP=0.07534
+  Epoch 11/20 loss=1.22186 validation_AP=0.07583
+  Epoch 12/20 loss=1.22120 validation_AP=0.07558
+  Epoch 13/20 loss=1.22043 validation_AP=0.07596
+  Epoch 14/20 loss=1.21899 validation_AP=0.07594
+  Epoch 15/20 loss=1.21744 validation_AP=0.07649
+  Epoch 16/20 loss=1.21737 validation_AP=0.07647
+  Epoch 17/20 loss=1.21539 validation_AP=0.07638
+  Epoch 18/20 loss=1.21587 validation_AP=0.07668
+  Epoch 19/20 loss=1.21584 validation_AP=0.07680
+  Epoch 20/20 loss=1.21457 validation_AP=0.07705
+{
+  "features": "observable_pre",
+  "model": "mlp",
+  "seed": 42,
+  "validation_ap": 0.0770485278471653,
+  "threshold": 0.7025301456451416,
+  "train_tokens": 487873,
+  "train_images": 1582,
+  "ap": 0.08505219829206098,
+  "auroc": 0.7112528493780871,
+  "precision": 0.1148137776533184,
+  "recall": 0.28111073020226257,
+  "f1": 0.16303807535540313,
+  "brier_raw": 0.2069891393184662
+}
+
+Training observable_all_logistic_42: 487873 tokens
+  Epoch 1/20 loss=1.39451 validation_AP=0.04174
+  Epoch 2/20 loss=1.28205 validation_AP=0.05484
+  Epoch 3/20 loss=1.25797 validation_AP=0.07284
+  Epoch 4/20 loss=1.24933 validation_AP=0.07577
+  Epoch 5/20 loss=1.24478 validation_AP=0.07613
+  Epoch 6/20 loss=1.23886 validation_AP=0.07600
+  Epoch 7/20 loss=1.23695 validation_AP=0.07575
+  Epoch 8/20 loss=1.23349 validation_AP=0.07536
+  Epoch 9/20 loss=1.23117 validation_AP=0.07502
+  Early stopping
+{
+  "features": "observable_all",
+  "model": "logistic",
+  "seed": 42,
+  "validation_ap": 0.0761340202943901,
+  "threshold": 0.6540387272834778,
+  "train_tokens": 487873,
+  "train_images": 1582,
+  "ap": 0.08536464111014358,
+  "auroc": 0.6886080129623744,
+  "precision": 0.12718684394681595,
+  "recall": 0.24922865958176207,
+  "f1": 0.16842349125448858,
+  "brier_raw": 0.22006477415561676
+}
+
+Training observable_all_mlp_42: 487873 tokens
+  Epoch 1/20 loss=1.23973 validation_AP=0.08080
+  Epoch 2/20 loss=1.20696 validation_AP=0.08323
+  Epoch 3/20 loss=1.19877 validation_AP=0.08412
+  Epoch 4/20 loss=1.19404 validation_AP=0.08484
+  Epoch 5/20 loss=1.19128 validation_AP=0.08523
+  Epoch 6/20 loss=1.18703 validation_AP=0.08619
+  Epoch 7/20 loss=1.18614 validation_AP=0.08685
+  Epoch 8/20 loss=1.18258 validation_AP=0.08815
+  Epoch 9/20 loss=1.17996 validation_AP=0.08831
+  Epoch 10/20 loss=1.18027 validation_AP=0.08913
+  Epoch 11/20 loss=1.17782 validation_AP=0.08998
+  Epoch 12/20 loss=1.17530 validation_AP=0.09068
+  Epoch 13/20 loss=1.17470 validation_AP=0.09137
+  Epoch 14/20 loss=1.17159 validation_AP=0.09196
+  Epoch 15/20 loss=1.16981 validation_AP=0.09379
+  Epoch 16/20 loss=1.16988 validation_AP=0.09401
+  Epoch 17/20 loss=1.16568 validation_AP=0.09371
+  Epoch 18/20 loss=1.16628 validation_AP=0.09466
+  Epoch 19/20 loss=1.16500 validation_AP=0.09460
+  Epoch 20/20 loss=1.16407 validation_AP=0.09507
+{
+  "features": "observable_all",
+  "model": "mlp",
+  "seed": 42,
+  "validation_ap": 0.09507445253592411,
+  "threshold": 0.7606191635131836,
+  "train_tokens": 487873,
+  "train_images": 1582,
+  "ap": 0.10757036153810308,
+  "auroc": 0.7404090021694085,
+  "precision": 0.14458286145715366,
+  "recall": 0.26259856016455263,
+  "f1": 0.18648813146682897,
+  "brier_raw": 0.20011091232299805
+}
+
+Training intermediate_logistic_42: 487873 tokens
+  Epoch 1/20 loss=0.89915 validation_AP=0.50515
+  Epoch 2/20 loss=0.79448 validation_AP=0.52032
+  Epoch 3/20 loss=0.73827 validation_AP=0.52087
+  Epoch 4/20 loss=0.69680 validation_AP=0.52585
+  Epoch 5/20 loss=0.66634 validation_AP=0.52943
+  Epoch 6/20 loss=0.64124 validation_AP=0.52527
+  Epoch 7/20 loss=0.62078 validation_AP=0.52228
+  Epoch 8/20 loss=0.60497 validation_AP=0.51947
+  Epoch 9/20 loss=0.59308 validation_AP=0.52136
+  Early stopping
+{
+  "features": "intermediate",
+  "model": "logistic",
+  "seed": 42,
+  "validation_ap": 0.5294298769348311,
+  "threshold": 0.9292027950286865,
+  "train_tokens": 487873,
+  "train_images": 1582,
+  "ap": 0.48952278016946243,
+  "auroc": 0.9362733839991195,
+  "precision": 0.496711664935964,
+  "recall": 0.49194377785395954,
+  "f1": 0.4943162245952463,
+  "brier_raw": 0.1587323695421219
+}
+
+Training intermediate_mlp_42: 487873 tokens
+  Epoch 1/20 loss=0.63318 validation_AP=0.53586
+  Epoch 2/20 loss=0.51427 validation_AP=0.55838
+  Epoch 3/20 loss=0.45926 validation_AP=0.55667
+  Epoch 4/20 loss=0.41369 validation_AP=0.56829
+  Epoch 5/20 loss=0.38072 validation_AP=0.55952
+  Epoch 6/20 loss=0.35662 validation_AP=0.55456
+  Epoch 7/20 loss=0.32149 validation_AP=0.54664
+  Epoch 8/20 loss=0.29973 validation_AP=0.54842
+  Early stopping
+{
+  "features": "intermediate",
+  "model": "mlp",
+  "seed": 42,
+  "validation_ap": 0.5682943475726018,
+  "threshold": 0.9542720913887024,
+  "train_tokens": 487873,
+  "train_images": 1582,
+  "ap": 0.5559501178540951,
+  "auroc": 0.9451504775401597,
+  "precision": 0.6005855290673359,
+  "recall": 0.49228659581762085,
+  "f1": 0.5410700828937453,
+  "brier_raw": 0.08161909878253937
+}
+
+Training final_logistic_42: 487873 tokens
+  Epoch 1/20 loss=0.92627 validation_AP=0.35910
+  Epoch 2/20 loss=0.82059 validation_AP=0.39032
+  Epoch 3/20 loss=0.76642 validation_AP=0.40346
+  Epoch 4/20 loss=0.72608 validation_AP=0.41003
+  Epoch 5/20 loss=0.69736 validation_AP=0.37967
+  Epoch 6/20 loss=0.67398 validation_AP=0.40296
+  Epoch 7/20 loss=0.65483 validation_AP=0.38150
+  Epoch 8/20 loss=0.64268 validation_AP=0.38839
+  Early stopping
+{
+  "features": "final",
+  "model": "logistic",
+  "seed": 42,
+  "validation_ap": 0.41003394830540674,
+  "threshold": 0.876173734664917,
+  "train_tokens": 487873,
+  "train_images": 1582,
+  "ap": 0.3743648392074523,
+  "auroc": 0.9176541481834586,
+  "precision": 0.37081733406472844,
+  "recall": 0.463489886870072,
+  "f1": 0.4120067042511047,
+  "brier_raw": 0.15909075736999512
+}
+
+Training final_mlp_42: 487873 tokens
+  Epoch 1/20 loss=0.69180 validation_AP=0.42018
+  Epoch 2/20 loss=0.57111 validation_AP=0.43817
+  Epoch 3/20 loss=0.51281 validation_AP=0.44374
+  Epoch 4/20 loss=0.46755 validation_AP=0.42324
+  Epoch 5/20 loss=0.42780 validation_AP=0.43647
+  Epoch 6/20 loss=0.40022 validation_AP=0.44380
+  Epoch 7/20 loss=0.35964 validation_AP=0.43253
+  Epoch 8/20 loss=0.34142 validation_AP=0.42032
+  Epoch 9/20 loss=0.31516 validation_AP=0.44301
+  Epoch 10/20 loss=0.29627 validation_AP=0.43807
+  Early stopping
+{
+  "features": "final",
+  "model": "mlp",
+  "seed": 42,
+  "validation_ap": 0.44379898531071654,
+  "threshold": 0.9111827611923218,
+  "train_tokens": 487873,
+  "train_images": 1582,
+  "ap": 0.43507297564865655,
+  "auroc": 0.9305804783183975,
+  "precision": 0.4117473435655254,
+  "recall": 0.4782310593075077,
+  "f1": 0.4425059476605868,
+  "brier_raw": 0.07898405194282532
+}
+
+Training hidden_logistic_42: 487873 tokens
+  Epoch 1/20 loss=0.87739 validation_AP=0.49002
+  Epoch 2/20 loss=0.76830 validation_AP=0.51490
+  Epoch 3/20 loss=0.70968 validation_AP=0.52538
+  Epoch 4/20 loss=0.66363 validation_AP=0.51852
+  Epoch 5/20 loss=0.62898 validation_AP=0.51594
+  Epoch 6/20 loss=0.60266 validation_AP=0.52569
+  Epoch 7/20 loss=0.57634 validation_AP=0.51676
+  Epoch 8/20 loss=0.55940 validation_AP=0.49570
+  Epoch 9/20 loss=0.54574 validation_AP=0.51222
+  Epoch 10/20 loss=0.53315 validation_AP=0.49631
+  Early stopping
+{
+  "features": "hidden",
+  "model": "logistic",
+  "seed": 42,
+  "validation_ap": 0.525689384065883,
+  "threshold": 0.9324002265930176,
+  "train_tokens": 487873,
+  "train_images": 1582,
+  "ap": 0.4953757671242489,
+  "auroc": 0.9324918066108503,
+  "precision": 0.5097621583244586,
+  "recall": 0.49228659581762085,
+  "f1": 0.5008719916288804,
+  "brier_raw": 0.1353565752506256
+}
+
+Training hidden_mlp_42: 487873 tokens
+  Epoch 1/20 loss=0.61120 validation_AP=0.53000
+  Epoch 2/20 loss=0.47847 validation_AP=0.54364
+  Epoch 3/20 loss=0.41575 validation_AP=0.54511
+  Epoch 4/20 loss=0.36339 validation_AP=0.53224
+  Epoch 5/20 loss=0.32635 validation_AP=0.54065
+  Epoch 6/20 loss=0.29564 validation_AP=0.52596
+  Epoch 7/20 loss=0.26579 validation_AP=0.53061
+  Early stopping
+{
+  "features": "hidden",
+  "model": "mlp",
+  "seed": 42,
+  "validation_ap": 0.5451148928975651,
+  "threshold": 0.9232281446456909,
+  "train_tokens": 487873,
+  "train_images": 1582,
+  "ap": 0.5391521337010453,
+  "auroc": 0.9475716300634236,
+  "precision": 0.5282437521396782,
+  "recall": 0.5289681179293795,
+  "f1": 0.5286056868790682,
+  "brier_raw": 0.07515716552734375
+}
+
+Training combined_pre_logistic_42: 487873 tokens
+  Epoch 1/20 loss=0.87779 validation_AP=0.48612
+  Epoch 2/20 loss=0.76970 validation_AP=0.51428
+  Epoch 3/20 loss=0.71088 validation_AP=0.52439
+  Epoch 4/20 loss=0.66462 validation_AP=0.51734
+  Epoch 5/20 loss=0.62968 validation_AP=0.51714
+  Epoch 6/20 loss=0.60334 validation_AP=0.52581
+  Epoch 7/20 loss=0.57667 validation_AP=0.51779
+  Epoch 8/20 loss=0.55960 validation_AP=0.49567
+  Epoch 9/20 loss=0.54598 validation_AP=0.51316
+  Epoch 10/20 loss=0.53317 validation_AP=0.49642
+  Early stopping
+{
+  "features": "combined_pre",
+  "model": "logistic",
+  "seed": 42,
+  "validation_ap": 0.5258050606825735,
+  "threshold": 0.9261087775230408,
+  "train_tokens": 487873,
+  "train_images": 1582,
+  "ap": 0.4945121775005201,
+  "auroc": 0.9325925660807044,
+  "precision": 0.49000327761389706,
+  "recall": 0.5125128556736372,
+  "f1": 0.5010053619302949,
+  "brier_raw": 0.13530807197093964
+}
+
+Training combined_pre_mlp_42: 487873 tokens
+  Epoch 1/20 loss=0.61086 validation_AP=0.53416
+  Epoch 2/20 loss=0.47988 validation_AP=0.53914
+  Epoch 3/20 loss=0.41487 validation_AP=0.54543
+  Epoch 4/20 loss=0.36235 validation_AP=0.53419
+  Epoch 5/20 loss=0.32179 validation_AP=0.53495
+  Epoch 6/20 loss=0.29441 validation_AP=0.54365
+  Epoch 7/20 loss=0.26204 validation_AP=0.54230
+  Early stopping
+{
+  "features": "combined_pre",
+  "model": "mlp",
+  "seed": 42,
+  "validation_ap": 0.5454306162261561,
+  "threshold": 0.9254721999168396,
+  "train_tokens": 487873,
+  "train_images": 1582,
+  "ap": 0.5195881052015946,
+  "auroc": 0.9484895829762277,
+  "precision": 0.511837279093031,
+  "recall": 0.5262255742200891,
+  "f1": 0.5189317106152807,
+  "brier_raw": 0.07637225091457367
+}
+
+Training candidate_logistic_42: 487873 tokens
+  Epoch 1/20 loss=0.87684 validation_AP=0.50014
+  Epoch 2/20 loss=0.76540 validation_AP=0.53383
+  Epoch 3/20 loss=0.70366 validation_AP=0.54637
+  Epoch 4/20 loss=0.65565 validation_AP=0.53924
+  Epoch 5/20 loss=0.61882 validation_AP=0.53715
+  Epoch 6/20 loss=0.59065 validation_AP=0.54323
+  Epoch 7/20 loss=0.56343 validation_AP=0.54124
+  Early stopping
+{
+  "features": "candidate",
+  "model": "logistic",
+  "seed": 42,
+  "validation_ap": 0.5463651475018863,
+  "threshold": 0.919231116771698,
+  "train_tokens": 487873,
+  "train_images": 1582,
+  "ap": 0.5071334328266534,
+  "auroc": 0.936000944852958,
+  "precision": 0.509090909090909,
+  "recall": 0.4991429550908468,
+  "f1": 0.5040678552882119,
+  "brier_raw": 0.1723548322916031
+}
+
+Training candidate_mlp_42: 487873 tokens
+  Epoch 1/20 loss=0.60837 validation_AP=0.54028
+  Epoch 2/20 loss=0.47258 validation_AP=0.55238
+  Epoch 3/20 loss=0.40451 validation_AP=0.56257
+  Epoch 4/20 loss=0.34805 validation_AP=0.56598
+  Epoch 5/20 loss=0.31297 validation_AP=0.55484
+  Epoch 6/20 loss=0.27945 validation_AP=0.56236
+  Epoch 7/20 loss=0.24446 validation_AP=0.54306
+  Epoch 8/20 loss=0.22791 validation_AP=0.54768
+  Early stopping
+{
+  "features": "candidate",
+  "model": "mlp",
+  "seed": 42,
+  "validation_ap": 0.5659838093285656,
+  "threshold": 0.9305959939956665,
+  "train_tokens": 487873,
+  "train_images": 1582,
+  "ap": 0.5293116354235373,
+  "auroc": 0.9473432966527879,
+  "precision": 0.5558176100628931,
+  "recall": 0.4847446006170723,
+  "f1": 0.5178538729170482,
+  "brier_raw": 0.061352457851171494
+}
+
+Training uncertainty_logistic_42: 12109 tokens
+  Epoch 1/20 loss=1.80504 validation_AP=0.02731
+  Epoch 2/20 loss=1.79409 validation_AP=0.02732
+  Epoch 3/20 loss=1.78535 validation_AP=0.02733
+  Epoch 4/20 loss=1.77499 validation_AP=0.02734
+  Epoch 5/20 loss=1.76303 validation_AP=0.02736
+  Epoch 6/20 loss=1.75021 validation_AP=0.02737
+  Epoch 7/20 loss=1.74085 validation_AP=0.02738
+  Epoch 8/20 loss=1.72983 validation_AP=0.02739
+  Epoch 9/20 loss=1.71883 validation_AP=0.02741
+  Epoch 10/20 loss=1.70989 validation_AP=0.02742
+  Epoch 11/20 loss=1.70047 validation_AP=0.02744
+  Epoch 12/20 loss=1.68752 validation_AP=0.02745
+  Epoch 13/20 loss=1.67912 validation_AP=0.02747
+  Epoch 14/20 loss=1.66916 validation_AP=0.02749
+  Epoch 15/20 loss=1.65997 validation_AP=0.02751
+  Epoch 16/20 loss=1.64796 validation_AP=0.02753
+  Epoch 17/20 loss=1.64023 validation_AP=0.02755
+  Epoch 18/20 loss=1.63018 validation_AP=0.02757
+  Epoch 19/20 loss=1.62115 validation_AP=0.02759
+  Epoch 20/20 loss=1.61305 validation_AP=0.02761
+
+Training hidden_logistic_42: 12109 tokens
+  Epoch 1/20 loss=1.12837 validation_AP=0.20854
+  Epoch 2/20 loss=0.94975 validation_AP=0.30180
+  Epoch 3/20 loss=0.86968 validation_AP=0.29962
+  Epoch 4/20 loss=0.82763 validation_AP=0.32343
+  Epoch 5/20 loss=0.80715 validation_AP=0.33202
+  Epoch 6/20 loss=0.78234 validation_AP=0.33857
+  Epoch 7/20 loss=0.76697 validation_AP=0.34398
+  Epoch 8/20 loss=0.75462 validation_AP=0.34515
+  Epoch 9/20 loss=0.74436 validation_AP=0.34767
+  Epoch 10/20 loss=0.73525 validation_AP=0.34530
+  Epoch 11/20 loss=0.72769 validation_AP=0.35240
+  Epoch 12/20 loss=0.71955 validation_AP=0.35453
+  Epoch 13/20 loss=0.71289 validation_AP=0.35187
+  Epoch 14/20 loss=0.70548 validation_AP=0.35368
+  Epoch 15/20 loss=0.69964 validation_AP=0.35274
+  Epoch 16/20 loss=0.69421 validation_AP=0.35549
+  Epoch 17/20 loss=0.68823 validation_AP=0.35535
+  Epoch 18/20 loss=0.68344 validation_AP=0.35417
+  Epoch 19/20 loss=0.67861 validation_AP=0.35273
+  Epoch 20/20 loss=0.67320 validation_AP=0.35339
+  Early stopping
+
+Training combined_pre_logistic_42: 12109 tokens
+  Epoch 1/20 loss=1.14123 validation_AP=0.21113
+  Epoch 2/20 loss=0.96424 validation_AP=0.31454
+  Epoch 3/20 loss=0.88038 validation_AP=0.32453
+  Epoch 4/20 loss=0.83238 validation_AP=0.34033
+  Epoch 5/20 loss=0.81025 validation_AP=0.34515
+  Epoch 6/20 loss=0.78535 validation_AP=0.35349
+  Epoch 7/20 loss=0.77017 validation_AP=0.35721
+  Epoch 8/20 loss=0.75830 validation_AP=0.35571
+  Epoch 9/20 loss=0.74782 validation_AP=0.35907
+  Epoch 10/20 loss=0.73912 validation_AP=0.35681
+  Epoch 11/20 loss=0.73142 validation_AP=0.36312
+  Epoch 12/20 loss=0.72330 validation_AP=0.36511
+  Epoch 13/20 loss=0.71673 validation_AP=0.36294
+  Epoch 14/20 loss=0.70936 validation_AP=0.36259
+  Epoch 15/20 loss=0.70365 validation_AP=0.36233
+  Epoch 16/20 loss=0.69800 validation_AP=0.36496
+  Early stopping
+
+Training uncertainty_logistic_42: 34271 tokens
+  Epoch 1/20 loss=1.77308 validation_AP=0.02733
+  Epoch 2/20 loss=1.74239 validation_AP=0.02736
+  Epoch 3/20 loss=1.71132 validation_AP=0.02740
+  Epoch 4/20 loss=1.68462 validation_AP=0.02744
+  Epoch 5/20 loss=1.65701 validation_AP=0.02749
+  Epoch 6/20 loss=1.62726 validation_AP=0.02755
+  Epoch 7/20 loss=1.60446 validation_AP=0.02761
+  Epoch 8/20 loss=1.58349 validation_AP=0.02768
+  Epoch 9/20 loss=1.55850 validation_AP=0.02777
+  Epoch 10/20 loss=1.53580 validation_AP=0.02788
+  Epoch 11/20 loss=1.51581 validation_AP=0.02801
+  Epoch 12/20 loss=1.49757 validation_AP=0.02817
+  Epoch 13/20 loss=1.48023 validation_AP=0.02837
+  Epoch 14/20 loss=1.46380 validation_AP=0.02861
+  Epoch 15/20 loss=1.44870 validation_AP=0.02890
+  Epoch 16/20 loss=1.43086 validation_AP=0.02924
+  Epoch 17/20 loss=1.42115 validation_AP=0.02958
+  Epoch 18/20 loss=1.40877 validation_AP=0.03010
+  Epoch 19/20 loss=1.39667 validation_AP=0.03068
+  Epoch 20/20 loss=1.38284 validation_AP=0.03125
+
+Training hidden_logistic_42: 34271 tokens
+  Epoch 1/20 loss=1.05274 validation_AP=0.33984
+  Epoch 2/20 loss=0.87698 validation_AP=0.38947
+  Epoch 3/20 loss=0.82786 validation_AP=0.40738
+  Epoch 4/20 loss=0.79906 validation_AP=0.42184
+  Epoch 5/20 loss=0.77918 validation_AP=0.42082
+  Epoch 6/20 loss=0.76074 validation_AP=0.42609
+  Epoch 7/20 loss=0.74698 validation_AP=0.42525
+  Epoch 8/20 loss=0.73567 validation_AP=0.42721
+  Epoch 9/20 loss=0.72376 validation_AP=0.41909
+  Epoch 10/20 loss=0.71210 validation_AP=0.42888
+  Epoch 11/20 loss=0.70293 validation_AP=0.42513
+  Epoch 12/20 loss=0.69317 validation_AP=0.42460
+  Epoch 13/20 loss=0.68293 validation_AP=0.42745
+  Epoch 14/20 loss=0.67366 validation_AP=0.41872
+  Early stopping
+
+Training combined_pre_logistic_42: 34271 tokens
+  Epoch 1/20 loss=1.05484 validation_AP=0.35885
+  Epoch 2/20 loss=0.87681 validation_AP=0.38924
+  Epoch 3/20 loss=0.82921 validation_AP=0.40824
+  Epoch 4/20 loss=0.80067 validation_AP=0.42236
+  Epoch 5/20 loss=0.78137 validation_AP=0.42021
+  Epoch 6/20 loss=0.76298 validation_AP=0.42418
+  Epoch 7/20 loss=0.74907 validation_AP=0.42587
+  Epoch 8/20 loss=0.73787 validation_AP=0.42598
+  Epoch 9/20 loss=0.72629 validation_AP=0.41721
+  Epoch 10/20 loss=0.71455 validation_AP=0.42822
+  Epoch 11/20 loss=0.70534 validation_AP=0.42397
+  Epoch 12/20 loss=0.69580 validation_AP=0.42212
+  Epoch 13/20 loss=0.68559 validation_AP=0.42540
+  Epoch 14/20 loss=0.67618 validation_AP=0.41643
+  Early stopping
+
+Training uncertainty_logistic_42: 65938 tokens
+  Epoch 1/20 loss=1.76287 validation_AP=0.02735
+  Epoch 2/20 loss=1.69780 validation_AP=0.02743
+  Epoch 3/20 loss=1.63271 validation_AP=0.02753
+  Epoch 4/20 loss=1.59687 validation_AP=0.02765
+  Epoch 5/20 loss=1.55641 validation_AP=0.02784
+  Epoch 6/20 loss=1.51043 validation_AP=0.02809
+  Epoch 7/20 loss=1.47967 validation_AP=0.02847
+  Epoch 8/20 loss=1.45003 validation_AP=0.02902
+  Epoch 9/20 loss=1.42276 validation_AP=0.02970
+  Epoch 10/20 loss=1.39281 validation_AP=0.03080
+  Epoch 11/20 loss=1.37388 validation_AP=0.03195
+  Epoch 12/20 loss=1.36453 validation_AP=0.03351
+  Epoch 13/20 loss=1.33765 validation_AP=0.04292
+  Epoch 14/20 loss=1.33716 validation_AP=0.05802
+  Epoch 15/20 loss=1.32704 validation_AP=0.06474
+  Epoch 16/20 loss=1.32207 validation_AP=0.06717
+  Epoch 17/20 loss=1.31522 validation_AP=0.06781
+  Epoch 18/20 loss=1.29997 validation_AP=0.06790
+  Epoch 19/20 loss=1.30177 validation_AP=0.06781
+  Epoch 20/20 loss=1.29838 validation_AP=0.06765
+
+Training hidden_logistic_42: 65938 tokens
+  Epoch 1/20 loss=0.99620 validation_AP=0.41632
+  Epoch 2/20 loss=0.85461 validation_AP=0.45192
+  Epoch 3/20 loss=0.81203 validation_AP=0.47204
+  Epoch 4/20 loss=0.78609 validation_AP=0.47281
+  Epoch 5/20 loss=0.76707 validation_AP=0.47239
+  Epoch 6/20 loss=0.74504 validation_AP=0.47496
+  Epoch 7/20 loss=0.72766 validation_AP=0.47651
+  Epoch 8/20 loss=0.70884 validation_AP=0.47661
+  Epoch 9/20 loss=0.69600 validation_AP=0.47996
+  Epoch 10/20 loss=0.67939 validation_AP=0.47331
+  Epoch 11/20 loss=0.66816 validation_AP=0.45765
+  Epoch 12/20 loss=0.65447 validation_AP=0.46590
+  Epoch 13/20 loss=0.64240 validation_AP=0.47979
+  Early stopping
+
+Training combined_pre_logistic_42: 65938 tokens
+  Epoch 1/20 loss=0.99616 validation_AP=0.41526
+  Epoch 2/20 loss=0.85681 validation_AP=0.44929
+  Epoch 3/20 loss=0.81430 validation_AP=0.46947
+  Epoch 4/20 loss=0.78852 validation_AP=0.47327
+  Epoch 5/20 loss=0.76955 validation_AP=0.47043
+  Epoch 6/20 loss=0.74770 validation_AP=0.47307
+  Epoch 7/20 loss=0.72991 validation_AP=0.47574
+  Epoch 8/20 loss=0.71140 validation_AP=0.47531
+  Epoch 9/20 loss=0.69855 validation_AP=0.48012
+  Epoch 10/20 loss=0.68156 validation_AP=0.47280
+  Epoch 11/20 loss=0.67022 validation_AP=0.45781
+  Epoch 12/20 loss=0.65653 validation_AP=0.46536
+  Epoch 13/20 loss=0.64471 validation_AP=0.48011
+  Early stopping
+
+Training uncertainty_logistic_42: 119904 tokens
+  Epoch 1/20 loss=1.74057 validation_AP=0.02741
+  Epoch 2/20 loss=1.64257 validation_AP=0.02760
+  Epoch 3/20 loss=1.55811 validation_AP=0.02793
+  Epoch 4/20 loss=1.48894 validation_AP=0.02860
+  Epoch 5/20 loss=1.43362 validation_AP=0.02976
+  Epoch 6/20 loss=1.38987 validation_AP=0.03188
+  Epoch 7/20 loss=1.35655 validation_AP=0.03930
+  Epoch 8/20 loss=1.33290 validation_AP=0.06340
+  Epoch 9/20 loss=1.31605 validation_AP=0.06771
+  Epoch 10/20 loss=1.30333 validation_AP=0.06785
+  Epoch 11/20 loss=1.29651 validation_AP=0.06754
+  Epoch 12/20 loss=1.29032 validation_AP=0.06724
+  Epoch 13/20 loss=1.28466 validation_AP=0.06706
+  Epoch 14/20 loss=1.28460 validation_AP=0.06694
+  Early stopping
+
+Training hidden_logistic_42: 119904 tokens
+  Epoch 1/20 loss=0.95640 validation_AP=0.44713
+  Epoch 2/20 loss=0.84003 validation_AP=0.45774
+  Epoch 3/20 loss=0.80006 validation_AP=0.47374
+  Epoch 4/20 loss=0.76951 validation_AP=0.48587
+  Epoch 5/20 loss=0.74166 validation_AP=0.48359
+  Epoch 6/20 loss=0.71908 validation_AP=0.47763
+  Epoch 7/20 loss=0.69771 validation_AP=0.48392
+  Epoch 8/20 loss=0.67763 validation_AP=0.48364
+  Early stopping
+
+Training combined_pre_logistic_42: 119904 tokens
+  Epoch 1/20 loss=0.95492 validation_AP=0.44750
+  Epoch 2/20 loss=0.84146 validation_AP=0.45488
+  Epoch 3/20 loss=0.80187 validation_AP=0.47003
+  Epoch 4/20 loss=0.77173 validation_AP=0.48488
+  Epoch 5/20 loss=0.74326 validation_AP=0.48102
+  Epoch 6/20 loss=0.72081 validation_AP=0.47712
+  Epoch 7/20 loss=0.69950 validation_AP=0.48248
+  Epoch 8/20 loss=0.67958 validation_AP=0.48273
+  Early stopping
+
+Training uncertainty_logistic_42: 248739 tokens
+  Epoch 1/20 loss=1.68727 validation_AP=0.02762
+  Epoch 2/20 loss=1.51673 validation_AP=0.02874
+  Epoch 3/20 loss=1.40303 validation_AP=0.03248
+  Epoch 4/20 loss=1.34013 validation_AP=0.06565
+  Epoch 5/20 loss=1.30721 validation_AP=0.06771
+  Epoch 6/20 loss=1.29061 validation_AP=0.06716
+  Epoch 7/20 loss=1.28381 validation_AP=0.06689
+  Epoch 8/20 loss=1.27766 validation_AP=0.06685
+  Epoch 9/20 loss=1.27522 validation_AP=0.06688
+  Early stopping
+
+Training hidden_logistic_42: 248739 tokens
+  Epoch 1/20 loss=0.91300 validation_AP=0.48291
+  Epoch 2/20 loss=0.81213 validation_AP=0.50321
+  Epoch 3/20 loss=0.76117 validation_AP=0.49350
+  Epoch 4/20 loss=0.72484 validation_AP=0.50416
+  Epoch 5/20 loss=0.69324 validation_AP=0.50540
+  Epoch 6/20 loss=0.66506 validation_AP=0.51195
+  Epoch 7/20 loss=0.63851 validation_AP=0.51645
+  Epoch 8/20 loss=0.61785 validation_AP=0.51487
+  Epoch 9/20 loss=0.59621 validation_AP=0.50480
+  Epoch 10/20 loss=0.57978 validation_AP=0.50167
+  Epoch 11/20 loss=0.56327 validation_AP=0.51619
+  Early stopping
+
+Training combined_pre_logistic_42: 248739 tokens
+  Epoch 1/20 loss=0.91354 validation_AP=0.47784
+  Epoch 2/20 loss=0.81407 validation_AP=0.49916
+  Epoch 3/20 loss=0.76324 validation_AP=0.49031
+  Epoch 4/20 loss=0.72676 validation_AP=0.50393
+  Epoch 5/20 loss=0.69497 validation_AP=0.50545
+  Epoch 6/20 loss=0.66671 validation_AP=0.51216
+  Epoch 7/20 loss=0.63985 validation_AP=0.51711
+  Epoch 8/20 loss=0.61909 validation_AP=0.51548
+  Epoch 9/20 loss=0.59736 validation_AP=0.50613
+  Epoch 10/20 loss=0.58093 validation_AP=0.50177
+  Epoch 11/20 loss=0.56437 validation_AP=0.51630
+  Early stopping
+
+Training uncertainty_logistic_42: 368282 tokens
+  Epoch 1/20 loss=1.64850 validation_AP=0.02796
+  Epoch 2/20 loss=1.43419 validation_AP=0.03218
+  Epoch 3/20 loss=1.33168 validation_AP=0.06786
+  Epoch 4/20 loss=1.29216 validation_AP=0.06709
+  Epoch 5/20 loss=1.27806 validation_AP=0.06672
+  Epoch 6/20 loss=1.27172 validation_AP=0.06676
+  Epoch 7/20 loss=1.26779 validation_AP=0.06691
+  Early stopping
+
+Training hidden_logistic_42: 368282 tokens
+  Epoch 1/20 loss=0.89022 validation_AP=0.49832
+  Epoch 2/20 loss=0.78771 validation_AP=0.50948
+  Epoch 3/20 loss=0.73056 validation_AP=0.49724
+  Epoch 4/20 loss=0.68809 validation_AP=0.50287
+  Epoch 5/20 loss=0.65464 validation_AP=0.52255
+  Epoch 6/20 loss=0.62327 validation_AP=0.51365
+  Epoch 7/20 loss=0.59880 validation_AP=0.52690
+  Epoch 8/20 loss=0.57934 validation_AP=0.51188
+  Epoch 9/20 loss=0.56240 validation_AP=0.51651
+  Epoch 10/20 loss=0.54692 validation_AP=0.52574
+  Epoch 11/20 loss=0.53293 validation_AP=0.51961
+  Early stopping
+
+Training combined_pre_logistic_42: 368282 tokens
+  Epoch 1/20 loss=0.88934 validation_AP=0.49579
+  Epoch 2/20 loss=0.78954 validation_AP=0.50935
+  Epoch 3/20 loss=0.73223 validation_AP=0.49708
+  Epoch 4/20 loss=0.68939 validation_AP=0.50581
+  Epoch 5/20 loss=0.65580 validation_AP=0.52236
+  Epoch 6/20 loss=0.62431 validation_AP=0.51340
+  Epoch 7/20 loss=0.59966 validation_AP=0.52770
+  Epoch 8/20 loss=0.58009 validation_AP=0.51335
+  Epoch 9/20 loss=0.56297 validation_AP=0.51668
+  Epoch 10/20 loss=0.54740 validation_AP=0.52674
+  Epoch 11/20 loss=0.53325 validation_AP=0.52049
+  Early stopping
+
+Training uncertainty_logistic_42: 487873 tokens
+  Epoch 1/20 loss=1.61154 validation_AP=0.02867
+  Epoch 2/20 loss=1.37648 validation_AP=0.06523
+  Epoch 3/20 loss=1.29762 validation_AP=0.06709
+  Epoch 4/20 loss=1.27667 validation_AP=0.06667
+  Epoch 5/20 loss=1.27079 validation_AP=0.06679
+  Epoch 6/20 loss=1.26462 validation_AP=0.06706
+  Epoch 7/20 loss=1.26219 validation_AP=0.06723
+  Epoch 8/20 loss=1.25860 validation_AP=0.06745
+  Epoch 9/20 loss=1.25519 validation_AP=0.06758
+  Epoch 10/20 loss=1.25343 validation_AP=0.06769
+  Epoch 11/20 loss=1.25250 validation_AP=0.06773
+  Epoch 12/20 loss=1.25083 validation_AP=0.06776
+  Epoch 13/20 loss=1.25151 validation_AP=0.06783
+  Epoch 14/20 loss=1.24821 validation_AP=0.06785
+  Epoch 15/20 loss=1.24804 validation_AP=0.06788
+  Epoch 16/20 loss=1.24843 validation_AP=0.06790
+  Epoch 17/20 loss=1.24673 validation_AP=0.06793
+  Epoch 18/20 loss=1.24725 validation_AP=0.06795
+  Epoch 19/20 loss=1.24781 validation_AP=0.06797
+  Epoch 20/20 loss=1.24712 validation_AP=0.06798
+
+Training hidden_logistic_42: 487873 tokens
+  Epoch 1/20 loss=0.87739 validation_AP=0.49002
+  Epoch 2/20 loss=0.76830 validation_AP=0.51490
+  Epoch 3/20 loss=0.70968 validation_AP=0.52538
+  Epoch 4/20 loss=0.66363 validation_AP=0.51852
+  Epoch 5/20 loss=0.62898 validation_AP=0.51594
+  Epoch 6/20 loss=0.60266 validation_AP=0.52569
+  Epoch 7/20 loss=0.57634 validation_AP=0.51676
+  Epoch 8/20 loss=0.55940 validation_AP=0.49570
+  Epoch 9/20 loss=0.54574 validation_AP=0.51222
+  Epoch 10/20 loss=0.53315 validation_AP=0.49631
+  Early stopping
+
+Training combined_pre_logistic_42: 487873 tokens
+  Epoch 1/20 loss=0.87779 validation_AP=0.48612
+  Epoch 2/20 loss=0.76970 validation_AP=0.51428
+  Epoch 3/20 loss=0.71088 validation_AP=0.52439
+  Epoch 4/20 loss=0.66462 validation_AP=0.51734
+  Epoch 5/20 loss=0.62968 validation_AP=0.51714
+  Epoch 6/20 loss=0.60334 validation_AP=0.52581
+  Epoch 7/20 loss=0.57667 validation_AP=0.51779
+  Epoch 8/20 loss=0.55960 validation_AP=0.49567
+  Epoch 9/20 loss=0.54598 validation_AP=0.51316
+  Epoch 10/20 loss=0.53317 validation_AP=0.49642
+  Early stopping
+
+EVALUATION COMPLETE
+Finished: Wed Dec  9 01:53:51 EST 2026

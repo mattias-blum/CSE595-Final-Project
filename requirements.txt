@@ -1,0 +1,9 @@
+torch>=2.5
+transformers==4.51.3
+accelerate
+pillow
+numpy<3
+scikit-learn
+pandas
+matplotlib
+joblib

@@ -1,0 +1,72 @@
+Job ID: 605536
+Node: gl3062.arc-ts.umich.edu
+Started: Wed Dec  9 01:54:10 EST 2026
+Analyzing held-out predictions
+Bootstrapping actual_logistic
+Bootstrap complete: actual_logistic
+Bootstrapping actual_mlp
+Bootstrap complete: actual_mlp
+Bootstrapping uncertainty_logistic
+Bootstrap complete: uncertainty_logistic
+Bootstrapping uncertainty_mlp
+Bootstrap complete: uncertainty_mlp
+Bootstrapping visual_logistic
+Bootstrap complete: visual_logistic
+Bootstrapping visual_mlp
+Bootstrap complete: visual_mlp
+Bootstrapping observable_pre_logistic
+Bootstrap complete: observable_pre_logistic
+Bootstrapping observable_pre_mlp
+Bootstrap complete: observable_pre_mlp
+Bootstrapping observable_all_logistic
+Bootstrap complete: observable_all_logistic
+Bootstrapping observable_all_mlp
+Bootstrap complete: observable_all_mlp
+Bootstrapping intermediate_logistic
+Bootstrap complete: intermediate_logistic
+Bootstrapping intermediate_mlp
+Bootstrap complete: intermediate_mlp
+Bootstrapping final_logistic
+Bootstrap complete: final_logistic
+Bootstrapping final_mlp
+Bootstrap complete: final_mlp
+Bootstrapping hidden_logistic
+Bootstrap complete: hidden_logistic
+Bootstrapping hidden_mlp
+Bootstrap complete: hidden_mlp
+Bootstrapping combined_pre_logistic
+Bootstrap complete: combined_pre_logistic
+Bootstrapping combined_pre_mlp
+Bootstrap complete: combined_pre_mlp
+Bootstrapping candidate_logistic
+Bootstrap complete: candidate_logistic
+Bootstrapping candidate_mlp
+Bootstrap complete: candidate_mlp
+
+Test prevalence: 0.02886232758791285
+
+FINAL CLASSIFIER RESULTS
+      features    model  seed       ap    auroc  precision   recall       f1
+        actual logistic    42 0.065360 0.676485   0.098590 0.268426 0.144212
+        actual      mlp    42 0.066475 0.699476   0.098513 0.268084 0.144081
+   uncertainty logistic    42 0.076234 0.666787   0.110287 0.259856 0.154852
+   uncertainty      mlp    42 0.079500 0.697142   0.110672 0.269112 0.156843
+        visual logistic    42 0.037169 0.600409   0.044868 0.455262 0.081685
+        visual      mlp    42 0.046055 0.624487   0.052886 0.329448 0.091142
+observable_pre logistic    42 0.076648 0.667075   0.110947 0.257113 0.155007
+observable_pre      mlp    42 0.085052 0.711253   0.114814 0.281111 0.163038
+observable_all logistic    42 0.085365 0.688608   0.127187 0.249229 0.168423
+observable_all      mlp    42 0.107570 0.740409   0.144583 0.262599 0.186488
+  intermediate logistic    42 0.489523 0.936273   0.496712 0.491944 0.494316
+  intermediate      mlp    42 0.555950 0.945150   0.600586 0.492287 0.541070
+         final logistic    42 0.374365 0.917654   0.370817 0.463490 0.412007
+         final      mlp    42 0.435073 0.930580   0.411747 0.478231 0.442506
+        hidden logistic    42 0.495376 0.932492   0.509762 0.492287 0.500872
+        hidden      mlp    42 0.539152 0.947572   0.528244 0.528968 0.528606
+  combined_pre logistic    42 0.494512 0.932593   0.490003 0.512513 0.501005
+  combined_pre      mlp    42 0.519588 0.948490   0.511837 0.526226 0.518932
+     candidate logistic    42 0.507133 0.936001   0.509091 0.499143 0.504068
+     candidate      mlp    42 0.529312 0.947343   0.555818 0.484745 0.517854
+
+ANALYSIS COMPLETE
+Finished: Wed Dec  9 01:55:13 EST 2026
